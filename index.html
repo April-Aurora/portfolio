@@ -198,6 +198,7 @@ body.handwriting-pending .handwritten-glyph { opacity: 0; transform: translate3d
 .no-js .folders { display: none; }
 .no-js .scene-work { display: none; }
 .noscript-note { padding: 20px 40px; font-size: 14px; }
+.no-js .boot { display: none; }
 .boot[hidden] { display: none; }
 .boot { position: fixed; inset: 0; z-index: 100; background: var(--paper); padding: 36px var(--page-inset) 0; display: flex; flex-direction: column; transition: opacity 500ms var(--ease-out), transform 650ms var(--ease-out); }
 .boot.is-leaving { opacity: 0; transform: translateY(-35px); pointer-events: none; }
@@ -978,7 +979,7 @@ body.motion-disabled #april-lens { visibility:hidden; }
 <body>
   <a class="skip-link" href="#intro">跳到主要内容</a>
 
-  <div class="boot" id="boot" aria-label="作品集入场动画" role="region" hidden>
+  <div class="boot" id="boot" aria-label="作品集入场动画" role="region">
     <div class="boot-top"><span class="wordmark">april<span class="wordmark-stop">.</span></span><button id="skip-boot" class="quiet-button">跳过动画 <span aria-hidden="true">↗</span></button></div>
     <div class="boot-code" aria-hidden="true">
       <span class="code-comment">// a little curiosity, a lot of possibilities.</span>
@@ -2647,7 +2648,7 @@ body.motion-disabled #april-lens { visibility:hidden; }
       const dialog = document.createElement("dialog");
       dialog.className = "portfolio-gallery";
       dialog.setAttribute("aria-label", "作品预览");
-      dialog.innerHTML = '<div class="portfolio-gallery__layout"><button type="button" class="portfolio-gallery__close" aria-label="关闭作品预览">✕</button><div class="portfolio-gallery__cards"></div><p class="portfolio-gallery__empty" hidden></p><div class="portfolio-gallery__case-viewer" hidden><div class="portfolio-gallery__case-toolbar"><span>智慧能源聚合管理系统 · 产品设计案例</span></div><iframe class="portfolio-gallery__case-frame" title="智慧能源聚合管理系统产品设计案例"></iframe></div><div class="portfolio-gallery__folder-slot"><div class="portfolio-gallery__folder" aria-hidden="true"><div class="portfolio-gallery__folder-shadow"></div><div class="portfolio-gallery__folder-back"></div><svg class="portfolio-gallery__folder-back-rim" viewBox="0 0 340 272"><path></path></svg><div class="portfolio-gallery__folder-front"><div class="portfolio-gallery__folder-tint"></div><svg class="portfolio-gallery__folder-front-rim" viewBox="0 0 340 198"><path></path></svg><div class="portfolio-gallery__folder-label"><strong></strong><span></span></div></div></div></div><p class="portfolio-gallery__status">点击空白处返回</p></div>';
+      dialog.innerHTML = '<div class="portfolio-gallery__layout"><button type="button" class="portfolio-gallery__close" aria-label="关闭作品预览">✕</button><div class="portfolio-gallery__cards"></div><p class="portfolio-gallery__empty" hidden></p><div class="portfolio-gallery__case-viewer" hidden><div class="portfolio-gallery__case-toolbar"><span>智慧能源聚合管理系统 · 产品设计案例</span></div><iframe loading="eager" class="portfolio-gallery__case-frame" title="智慧能源聚合管理系统产品设计案例"></iframe></div><div class="portfolio-gallery__folder-slot"><div class="portfolio-gallery__folder" aria-hidden="true"><div class="portfolio-gallery__folder-shadow"></div><div class="portfolio-gallery__folder-back"></div><svg class="portfolio-gallery__folder-back-rim" viewBox="0 0 340 272"><path></path></svg><div class="portfolio-gallery__folder-front"><div class="portfolio-gallery__folder-tint"></div><svg class="portfolio-gallery__folder-front-rim" viewBox="0 0 340 198"><path></path></svg><div class="portfolio-gallery__folder-label"><strong></strong><span></span></div></div></div></div><p class="portfolio-gallery__status">点击空白处返回</p></div>';
       document.body.append(dialog);
       const layout = $(".portfolio-gallery__layout", dialog);
       const cards = $(".portfolio-gallery__cards", dialog);
@@ -2662,7 +2663,7 @@ body.motion-disabled #april-lens { visibility:hidden; }
       const status = $(".portfolio-gallery__status", dialog);
       const caseViewer = $(".portfolio-gallery__case-viewer", dialog);
       const caseFrame = $(".portfolio-gallery__case-frame", dialog);
-      caseFrame.addEventListener("load", () => caseViewer.classList.add("is-loaded"));
+      caseFrame.addEventListener("load", () => { caseFrame.dataset.loadedCase = caseFrame.getAttribute("src") || ""; caseViewer.classList.add("is-loaded"); });
       const caseHeaderColors = {
         "low-voltage-case": "#10363b",
         "leakage-case": "#073c3d",
@@ -2744,12 +2745,20 @@ body.motion-disabled #april-lens { visibility:hidden; }
         close.setAttribute("aria-label", "关闭项目，返回项目列表");
         if (file.caseUrl) {
           caseFrame.removeAttribute("srcdoc");
-          caseFrame.src = file.caseUrl;
+          const alreadyLoaded = caseFrame.dataset.loadedCase === file.caseUrl;
+          if (!alreadyLoaded && caseFrame.dataset.preload !== file.caseUrl) {
+            caseFrame.dataset.preload = file.caseUrl;
+            caseFrame.src = file.caseUrl;
+          }
+          if (alreadyLoaded) caseViewer.classList.add("is-loaded");
         } else {
           caseFrame.src = "about:blank";
           caseFrame.srcdoc = markup;
         }
-        const caseLabel = file.caseLabel || (file.embedId === "brochure-case" ? "画册设计案例" : file.embedId === "web-ui-case" ? "UI 视觉合集" : file.embedId === "mobile-ui-case" ? "手机端作品集" : file.embedId === "workflow-case" ? "个人学习记录" : file.caseUrl ? "桌面宠物与灵感收集案例" : "产品设计案例");
+        const caseLabel = file.caseLabel || ({
+          "low-voltage-case": "产品设计案例", "cable-case": "产品设计案例", "leakage-case": "产品设计案例", "energy-case": "产品设计案例", "grid-monitor-case": "产品设计案例", "drone-equipment-case": "产品设计案例",
+          "brochure-case": "画册设计案例", "web-ui-case": "UI 视觉合集", "mobile-ui-case": "手机端作品集", "dashboard-case": "可视化大屏作品", "just-think-case": "Vibe Coding 案例", "muse-drop-case": "桌面宠物与灵感收集案例", "games-case": "小游戏合集", "workflow-case": "个人学习记录"
+        }[file.embedId] || "作品案例");
         dialog.dataset.caseType = file.caseType || (file.caseUrl ? "muse-drop" : file.embedId === "brochure-case" ? "brochure" : file.embedId === "web-ui-case" ? "ui" : file.embedId === "mobile-ui-case" ? "mobile" : "product");
         $(".portfolio-gallery__case-toolbar span", dialog).textContent = file.name + " · " + caseLabel;
         caseFrame.title = file.name + " · " + caseLabel;
@@ -2871,6 +2880,14 @@ body.motion-disabled #april-lens { visibility:hidden; }
             card.append(image, caption);
             cards.append(card);
             if (file.embedId || file.caseUrl) {
+              const preloadCase = () => {
+                if (!file.caseUrl || dialog.classList.contains("is-case-open")) return;
+                if (caseFrame.dataset.preload === file.caseUrl || caseFrame.dataset.loadedCase === file.caseUrl) return;
+                caseFrame.dataset.preload = file.caseUrl;
+                caseFrame.removeAttribute("srcdoc");
+                caseFrame.src = file.caseUrl;
+              };
+              card.addEventListener("pointerenter", preloadCase, { once: true });
               card.classList.add("is-embedded-case");
               card.setAttribute("role", "button");
               card.setAttribute("aria-label", "打开" + file.name + "案例");
@@ -3476,6 +3493,7 @@ body.motion-disabled #april-lens { visibility:hidden; }
       if (!motionEnabled || location.hash && location.hash !== "#intro") {
         if (location.hash) jumpTo(location.hash.slice(1), true);
         else playEntrance();
+        boot.hidden = true;
         return;
       }
       const boot = $("#boot");
