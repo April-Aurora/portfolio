@@ -1,5 +1,1 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>April Portfolio</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#252725}#status{max-width:640px;margin:auto}</style></head><body><div id="status">正在加载完整作品集…</div><script>
-const parts=["portfolio-part-01.txt", "portfolio-part-02.txt", "portfolio-part-03.txt", "portfolio-part-04.txt", "portfolio-part-05.txt"];
-Promise.all(parts.map(name=>fetch(name).then(r=>{if(!r.ok)throw new Error(name+" "+r.status);return r.text()}))).then(xs=>{document.open();document.write(xs.join(""));document.close()}).catch(err=>{document.getElementById("status").textContent="作品集加载失败："+err.message});
-</script></body></html>
+<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./"><script>location.replace('./')</script>
