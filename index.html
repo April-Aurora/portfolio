@@ -199,6 +199,7 @@ body.handwriting-pending .handwritten-glyph { opacity: 0; transform: translate3d
 .no-js .scene-work { display: none; }
 .noscript-note { padding: 20px 40px; font-size: 14px; }
 .no-js .boot { display: none; }
+.no-js body > :not(.boot) { visibility: hidden; }
 .boot[hidden] { display: none; }
 .boot { position: fixed; inset: 0; z-index: 100; background: var(--paper); padding: 36px var(--page-inset) 0; display: flex; flex-direction: column; transition: opacity 500ms var(--ease-out), transform 650ms var(--ease-out); }
 .boot.is-leaving { opacity: 0; transform: translateY(-35px); pointer-events: none; }
@@ -872,7 +873,25 @@ html:has(.portfolio-gallery[open]) { overflow: hidden; }
   font-size: 14px;
 }
 .portfolio-gallery__case-toolbar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.portfolio-gallery__case-viewer { background: var(--sheet-header, #202a24); }
+.portfolio-gallery__case-viewer { position: relative; background: var(--sheet-header, #202a24); }
+.portfolio-gallery__case-loading {
+  position: absolute;
+  inset: 56px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #f8fbff;
+  font-size: 13px;
+  letter-spacing: .04em;
+  background: var(--sheet-header, #202a24);
+  z-index: 2;
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+.portfolio-gallery__case-viewer.is-loaded .portfolio-gallery__case-loading { opacity: 0; visibility: hidden; pointer-events: none; }
+.portfolio-gallery__spinner { width: 18px; height: 18px; border: 2px solid rgba(248,251,255,.32); border-top-color: #f8fbff; border-radius: 50%; animation: portfolio-case-spin .7s linear infinite; }
+@keyframes portfolio-case-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .portfolio-gallery__spinner { animation-duration: 1.8s; } }
 .portfolio-gallery__case-frame { opacity: 0; transition: opacity 140ms ease; }
 .portfolio-gallery__case-viewer.is-loaded .portfolio-gallery__case-frame { opacity: 1; }
 .portfolio-gallery__case-frame {
@@ -2648,7 +2667,7 @@ body.motion-disabled #april-lens { visibility:hidden; }
       const dialog = document.createElement("dialog");
       dialog.className = "portfolio-gallery";
       dialog.setAttribute("aria-label", "作品预览");
-      dialog.innerHTML = '<div class="portfolio-gallery__layout"><button type="button" class="portfolio-gallery__close" aria-label="关闭作品预览">✕</button><div class="portfolio-gallery__cards"></div><p class="portfolio-gallery__empty" hidden></p><div class="portfolio-gallery__case-viewer" hidden><div class="portfolio-gallery__case-toolbar"><span>智慧能源聚合管理系统 · 产品设计案例</span></div><iframe loading="eager" class="portfolio-gallery__case-frame" title="智慧能源聚合管理系统产品设计案例"></iframe></div><div class="portfolio-gallery__folder-slot"><div class="portfolio-gallery__folder" aria-hidden="true"><div class="portfolio-gallery__folder-shadow"></div><div class="portfolio-gallery__folder-back"></div><svg class="portfolio-gallery__folder-back-rim" viewBox="0 0 340 272"><path></path></svg><div class="portfolio-gallery__folder-front"><div class="portfolio-gallery__folder-tint"></div><svg class="portfolio-gallery__folder-front-rim" viewBox="0 0 340 198"><path></path></svg><div class="portfolio-gallery__folder-label"><strong></strong><span></span></div></div></div></div><p class="portfolio-gallery__status">点击空白处返回</p></div>';
+      dialog.innerHTML = '<div class="portfolio-gallery__layout"><button type="button" class="portfolio-gallery__close" aria-label="关闭作品预览">✕</button><div class="portfolio-gallery__cards"></div><p class="portfolio-gallery__empty" hidden></p><div class="portfolio-gallery__case-viewer" hidden><div class="portfolio-gallery__case-loading" role="status" aria-live="polite"><span class="portfolio-gallery__spinner" aria-hidden="true"></span><span>正在打开项目…</span></div><div class="portfolio-gallery__case-toolbar"><span>智慧能源聚合管理系统 · 产品设计案例</span></div><iframe loading="eager" class="portfolio-gallery__case-frame" title="智慧能源聚合管理系统产品设计案例"></iframe></div><div class="portfolio-gallery__folder-slot"><div class="portfolio-gallery__folder" aria-hidden="true"><div class="portfolio-gallery__folder-shadow"></div><div class="portfolio-gallery__folder-back"></div><svg class="portfolio-gallery__folder-back-rim" viewBox="0 0 340 272"><path></path></svg><div class="portfolio-gallery__folder-front"><div class="portfolio-gallery__folder-tint"></div><svg class="portfolio-gallery__folder-front-rim" viewBox="0 0 340 198"><path></path></svg><div class="portfolio-gallery__folder-label"><strong></strong><span></span></div></div></div></div><p class="portfolio-gallery__status">点击空白处返回</p></div>';
       document.body.append(dialog);
       const layout = $(".portfolio-gallery__layout", dialog);
       const cards = $(".portfolio-gallery__cards", dialog);
@@ -3125,7 +3144,7 @@ body.motion-disabled #april-lens { visibility:hidden; }
       handwritingIdleTimer = setTimeout(() => {
         handwritingIdleTimer = null;
         if (!motionEnabled || reduceMedia.matches || isGreetingVisible()) playHandwriting();
-      }, 200);
+      }, 100);
     }
     function playHandwriting() {
       clearHandwritingIdle();
@@ -3490,13 +3509,13 @@ body.motion-disabled #april-lens { visibility:hidden; }
       });
     }
     function runBoot() {
+      const boot = $("#boot");
       if (!motionEnabled || location.hash && location.hash !== "#intro") {
         if (location.hash) jumpTo(location.hash.slice(1), true);
         else playEntrance();
         boot.hidden = true;
         return;
       }
-      const boot = $("#boot");
       const digitTracks = Object.create(null);
       const odometer = $("#boot-odometer");
       const digitWheels = [
